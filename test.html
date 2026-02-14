@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Suite</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .pass {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        h1 {
+            color: #333;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <h1>UI Test Suite</h1>
+    <div id="test-results"></div>
+    <div id="test-summary" class="summary"></div>
+
+    <script>
+        // Simple test framework
+        const tests = [];
+        let passed = 0;
+        let failed = 0;
+
+        function test(description, fn) {
+            tests.push({ description, fn });
+        }
+
+        function assert(condition, message) {
+            if (!condition) {
+                throw new Error(message);
+            }
+        }
+
+        function runTests() {
+            const resultsDiv = document.getElementById('test-results');
+            const summaryDiv = document.getElementById('test-summary');
+
+            tests.forEach(({ description, fn }) => {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'test-result';
+                
+                try {
+                    fn();
+                    resultDiv.classList.add('pass');
+                    resultDiv.textContent = `✓ ${description}`;
+                    passed++;
+                } catch (error) {
+                    resultDiv.classList.add('fail');
+                    resultDiv.textContent = `✗ ${description}: ${error.message}`;
+                    failed++;
+                }
+                
+                resultsDiv.appendChild(resultDiv);
+            });
+
+            summaryDiv.innerHTML = `
+                <strong>Test Summary:</strong><br>
+                Total: ${tests.length} | Passed: ${passed} | Failed: ${failed}
+            `;
+        }
+
+        // Define tests
+        test('Welcome message exists in DOM', () => {
+            const iframe = document.createElement('iframe');
+            iframe.src = 'index.html';
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+            
+            iframe.onload = () => {
+                const welcomeMsg = iframe.contentDocument.querySelector('.welcome-message');
+                assert(welcomeMsg !== null, 'Welcome message element not found');
+                assert(welcomeMsg.textContent === 'Welcome!', 'Welcome message text is incorrect');
+            };
+        });
+
+        test('Button exists with correct label', () => {
+            const iframe = document.createElement('iframe');
+            iframe.src = 'index.html';
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+            
+            iframe.onload = () => {
+                const button = iframe.contentDocument.getElementById('clickButton');
+                assert(button !== null, 'Button element not found');
+                assert(button.textContent === 'Click me', 'Button label is incorrect');
+            };
+        });
+
+        test('Congrats message is initially hidden', () => {
+            const iframe = document.createElement('iframe');
+            iframe.src = 'index.html';
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+            
+            iframe.onload = () => {
+                const congratsMsg = iframe.contentDocument.getElementById('congratsMessage');
+                assert(congratsMsg !== null, 'Congrats message element not found');
+                assert(congratsMsg.classList.contains('hidden'), 'Congrats message should be hidden initially');
+            };
+        });
+
+        test('Clicking button displays congrats message', () => {
+            const iframe = document.createElement('iframe');
+            iframe.src = 'index.html';
+            iframe.style.display = 'none';
+            document.body.appendChild(iframe);
+            
+            iframe.onload = () => {
+                const button = iframe.contentDocument.getElementById('clickButton');
+                const congratsMsg = iframe.contentDocument.getElementById('congratsMessage');
+                
+                button.click();
+                
+                assert(!congratsMsg.classList.contains('hidden'), 'Congrats message should be visible after click');
+                assert(congratsMsg.textContent === 'Congrats', 'Congrats message text is incorrect');
+            };
+        });
+
+        // Run all tests when page loads
+        window.onload = () => {
+            setTimeout(runTests, 100);
+        };
+    </script>
+</body>
+</html>
